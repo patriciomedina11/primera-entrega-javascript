@@ -5,206 +5,318 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
+    <meta name="description"
+        content="Simulador interactivo de presupuestos de muebles.">
+
     <title>Simulador de Presupuestos de Muebles</title>
 
     <link rel="stylesheet" href="css/style.css">
 
-    <!-- Librería SweetAlert2 -->
+    <!-- Librería externa SweetAlert2 -->
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11" defer></script>
 
-    <!-- JavaScript principal -->
+    <!-- Archivos JavaScript -->
+    <script src="js/storage.js" defer></script>
+    <script src="js/presupuesto.js" defer></script>
     <script src="js/main.js" defer></script>
 </head>
 
 <body>
 
     <header class="header">
+
         <div class="contenedor">
-            <h1>Simulador de Presupuestos</h1>
-            <p>Elegí tus muebles y calculá tu presupuesto al instante.</p>
+
+            <span class="etiqueta-header">
+                PROYECTO FINAL JAVASCRIPT
+            </span>
+
+            <h1>Simulador de Presupuestos de Muebles</h1>
+
+            <p>
+                Diseñá tus espacios y calculá tu presupuesto
+                de manera rápida y sencilla.
+            </p>
+
+            <nav class="navegacion">
+
+                <a href="#catalogo">Catálogo</a>
+                <a href="#presupuesto">Mi presupuesto</a>
+                <a href="#administracion">Administración</a>
+
+            </nav>
+
         </div>
+
     </header>
 
     <main class="contenedor">
 
-        <!-- MENSAJES VISUALES -->
+        <!-- Catálogo de muebles -->
 
-        <div id="mensaje" class="mensaje" role="status" aria-live="polite"></div>
+        <section class="seccion" id="catalogo">
 
-        <!-- AGREGAR MUEBLES -->
+            <h2>Catálogo de muebles</h2>
 
-        <section class="seccion">
+            <p class="descripcion-seccion">
+                Encontrá los muebles que necesitás y agregalos
+                a tu presupuesto.
+            </p>
 
-            <h2>Agregar nuevo mueble</h2>
+            <div class="estado-carga" id="estado-carga" role="status">
+
+                <span class="spinner"></span>
+
+                Cargando catálogo de muebles...
+
+            </div>
+
+            <div class="filtros">
+
+                <div>
+
+                    <label for="buscar-mueble">
+                        Buscar mueble
+                    </label>
+
+                    <input
+                        type="search"
+                        id="buscar-mueble"
+                        placeholder="Ejemplo: Mesa">
+
+                </div>
+
+                <div>
+
+                    <label for="filtro-categoria">
+                        Categoría
+                    </label>
+
+                    <select id="filtro-categoria">
+
+                        <option value="todas">Todas</option>
+                        <option value="Comedor">Comedor</option>
+                        <option value="Living">Living</option>
+                        <option value="Dormitorio">Dormitorio</option>
+                        <option value="Oficina">Oficina</option>
+                        <option value="Otros">Otros</option>
+
+                    </select>
+
+                </div>
+
+                <div>
+
+                    <label for="filtro-presupuesto">
+                        Precio máximo
+                    </label>
+
+                    <input
+                        type="number"
+                        id="filtro-presupuesto"
+                        min="0"
+                        placeholder="Sin límite">
+
+                </div>
+
+            </div>
+
+            <div class="catalogo" id="contenedor-items"></div>
+
+        </section>
+
+        <!-- Presupuesto -->
+
+        <section class="seccion" id="presupuesto">
+
+            <h2>Mi presupuesto</h2>
+
+            <p class="descripcion-seccion">
+                Revisá los muebles seleccionados y modificá
+                las cantidades según tus necesidades.
+            </p>
+
+            <div class="datos-cliente">
+
+                <label for="nombre-cliente">
+                    Nombre del cliente
+                </label>
+
+                <input
+                    type="text"
+                    id="nombre-cliente"
+                    placeholder="Ingresá tu nombre completo"
+                    maxlength="100">
+
+            </div>
+
+            <div id="lista-presupuesto">
+
+                <p class="sin-resultados">
+                    Todavía no agregaste muebles al presupuesto.
+                </p>
+
+            </div>
+
+            <!-- Resumen económico -->
+
+            <div class="resumen-presupuesto" aria-live="polite">
+
+                <div class="fila-resumen">
+
+                    <span>Unidades seleccionadas</span>
+
+                    <strong id="total-unidades">0</strong>
+
+                </div>
+
+                <div class="fila-resumen">
+
+                    <span>Anticipo del 50%</span>
+
+                    <strong id="anticipo-presupuesto">$0</strong>
+
+                </div>
+
+                <div class="fila-resumen">
+
+                    <span>Saldo restante</span>
+
+                    <strong id="saldo-presupuesto">$0</strong>
+
+                </div>
+
+                <div class="fila-resumen total-final">
+
+                    <span>Total del presupuesto</span>
+
+                    <strong id="total-presupuesto">$0</strong>
+
+                </div>
+
+            </div>
+
+            <div class="acciones acciones-presupuesto">
+
+                <button
+                    type="button"
+                    class="btn btn-principal"
+                    id="confirmar-presupuesto"
+                    disabled>
+
+                    Confirmar presupuesto
+
+                </button>
+
+                <button
+                    type="button"
+                    class="btn btn-eliminar"
+                    id="vaciar-presupuesto"
+                    disabled>
+
+                    Vaciar presupuesto
+
+                </button>
+
+            </div>
+
+            <div id="resultado-presupuesto" aria-live="polite"></div>
+
+        </section>
+
+        <!-- Administración del catálogo -->
+
+        <section class="seccion" id="administracion">
+
+            <h2>Administración del catálogo</h2>
+
+            <p class="descripcion-seccion">
+                Incorporá nuevos muebles al inventario.
+            </p>
 
             <form id="formulario-mueble">
 
                 <div class="form-grid">
 
                     <div>
-                        <label for="nombre-mueble">Nombre</label>
+
+                        <label for="nombre-mueble">
+                            Nombre del mueble
+                        </label>
 
                         <input
                             type="text"
                             id="nombre-mueble"
-                            placeholder="Ej: Mesa ratona"
-                            required
-                        >
+                            placeholder="Ejemplo: Mesa ratona"
+                            maxlength="100"
+                            required>
+
                     </div>
 
                     <div>
-                        <label for="precio-mueble">Precio</label>
+
+                        <label for="precio-mueble">
+                            Precio unitario
+                        </label>
 
                         <input
                             type="number"
                             id="precio-mueble"
-                            placeholder="Ej: 150000"
                             min="1"
                             step="0.01"
-                            required
-                        >
+                            placeholder="Ejemplo: 150000"
+                            required>
+
                     </div>
 
                     <div>
-                        <label for="categoria-mueble">Categoría</label>
+
+                        <label for="categoria-mueble">
+                            Categoría
+                        </label>
 
                         <select id="categoria-mueble" required>
+
                             <option value="">Seleccionar</option>
                             <option value="Comedor">Comedor</option>
                             <option value="Living">Living</option>
                             <option value="Dormitorio">Dormitorio</option>
                             <option value="Oficina">Oficina</option>
                             <option value="Otros">Otros</option>
+
                         </select>
+
                     </div>
 
                     <div>
-                        <label for="stock-mueble">Stock</label>
+
+                        <label for="stock-mueble">
+                            Stock disponible
+                        </label>
 
                         <input
                             type="number"
                             id="stock-mueble"
-                            placeholder="Ej: 10"
                             min="1"
                             step="1"
-                            required
-                        >
+                            placeholder="Ejemplo: 10"
+                            required>
+
                     </div>
 
                 </div>
 
                 <button type="submit" class="btn btn-principal">
-                    + Agregar mueble
+
+                    + Agregar nuevo mueble
+
                 </button>
 
             </form>
 
         </section>
 
-        <!-- CATÁLOGO -->
-
-        <section class="seccion">
-
-            <h2>Catálogo de muebles</h2>
-
-            <!-- Indicador de carga del JSON -->
-
-            <div
-                id="estado-carga"
-                class="estado-carga"
-                role="status"
-                aria-live="polite"
-            >
-                <span class="spinner"></span>
-                Cargando catálogo de muebles...
-            </div>
-
-            <div class="filtros">
-
-                <div>
-                    <label for="buscar-mueble">Buscar mueble</label>
-
-                    <input
-                        type="search"
-                        id="buscar-mueble"
-                        placeholder="Escribí el nombre..."
-                    >
-                </div>
-
-                <div>
-                    <label for="filtro-presupuesto">Precio máximo</label>
-
-                    <input
-                        type="number"
-                        id="filtro-presupuesto"
-                        placeholder="Ej: 250000"
-                        min="0"
-                    >
-                </div>
-
-            </div>
-
-            <div id="contenedor-items" class="catalogo"></div>
-
-        </section>
-
-        <!-- SIMULADOR -->
-
-        <section class="seccion">
-
-            <h2>Calculá tu presupuesto</h2>
-
-            <form id="formulario-presupuesto">
-
-                <div class="form-grid">
-
-                    <div>
-                        <label for="nombre-cliente">Nombre del cliente</label>
-
-                        <input
-                            type="text"
-                            id="nombre-cliente"
-                            placeholder="Ingresá tu nombre"
-                            required
-                        >
-                    </div>
-
-                    <div>
-                        <label for="seleccionar-mueble">
-                            Seleccionar mueble
-                        </label>
-
-                        <select id="seleccionar-mueble" required>
-                            <option value="">Seleccionar mueble</option>
-                        </select>
-                    </div>
-
-                    <div>
-                        <label for="cantidad-mueble">Cantidad</label>
-
-                        <input
-                            type="number"
-                            id="cantidad-mueble"
-                            min="1"
-                            step="1"
-                            value="1"
-                            required
-                        >
-                    </div>
-
-                </div>
-
-                <button type="submit" class="btn btn-principal">
-                    Calcular presupuesto
-                </button>
-
-            </form>
-
-            <div id="resultado-presupuesto"></div>
-
-        </section>
-
-        <!-- INVENTARIO -->
+        <!-- Inventario -->
 
         <section class="seccion">
 
@@ -217,10 +329,17 @@
     </main>
 
     <footer class="footer">
-        <p>
-            Simulador de Presupuestos de Muebles |
-            Proyecto JavaScript - Coderhouse
-        </p>
+
+        <div class="contenedor">
+
+            <h3>Simulador de Presupuestos de Muebles</h3>
+
+            <p>Proyecto Final de JavaScript | Coderhouse</p>
+
+            <p>Desarrollado por Patricio Medina — 2026</p>
+
+        </div>
+
     </footer>
 
 </body>

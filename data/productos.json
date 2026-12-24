@@ -4,34 +4,39 @@
         "nombre": "Mesa",
         "precio": 250000,
         "categoria": "Comedor",
-        "stock": 10
+        "stock": 10,
+        "imagen": "assets/img/mesa.svg"
     },
     {
         "id": 2,
         "nombre": "Silla",
         "precio": 50000,
         "categoria": "Comedor",
-        "stock": 20
+        "stock": 20,
+        "imagen": "assets/img/silla.svg"
     },
     {
         "id": 3,
         "nombre": "Escritorio",
         "precio": 180000,
         "categoria": "Oficina",
-        "stock": 8
+        "stock": 8,
+        "imagen": "assets/img/escritorio.svg"
     },
     {
         "id": 4,
         "nombre": "Placard",
         "precio": 450000,
         "categoria": "Dormitorio",
-        "stock": 5
+        "stock": 5,
+        "imagen": "assets/img/placard.svg"
     },
     {
         "id": 5,
         "nombre": "Biblioteca modular",
         "precio": 200000,
         "categoria": "Living",
-        "stock": 6
+        "stock": 6,
+        "imagen": "assets/img/biblioteca.svg"
     }
 ]

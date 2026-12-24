@@ -1,6 +1,19 @@
-/* ==========================================
-   ESTILOS GENERALES
-========================================== */
+/* =========================
+   CONFIGURACIÓN GENERAL
+========================= */
+
+:root {
+    --primario: #2563eb;
+    --primario-oscuro: #1e40af;
+    --fondo: #f1f5f9;
+    --blanco: #ffffff;
+    --texto: #1e293b;
+    --texto-secundario: #64748b;
+    --borde: #e2e8f0;
+    --rojo: #dc2626;
+    --verde: #16a34a;
+    --sombra: 0 4px 15px rgba(0, 0, 0, 0.06);
+}
 
 * {
     margin: 0;
@@ -8,162 +21,197 @@
     box-sizing: border-box;
 }
 
+html {
+    scroll-behavior: smooth;
+}
+
 body {
     font-family: Arial, Helvetica, sans-serif;
-    background-color: #f1f5f9;
-    color: #1e293b;
+    background-color: var(--fondo);
+    color: var(--texto);
     line-height: 1.6;
 }
 
 .contenedor {
-    width: 90%;
-    max-width: 1200px;
-    margin: auto;
+    width: 92%;
+    max-width: 1250px;
+    margin: 0 auto;
 }
 
-/* ==========================================
-   HEADER
-========================================== */
+/* =========================
+   ENCABEZADO
+========================= */
 
 .header {
     background: linear-gradient(135deg, #0f172a, #1e40af);
-    color: white;
-    padding: 45px 20px;
+    color: var(--blanco);
+    padding: 50px 0 35px;
     text-align: center;
-    margin-bottom: 35px;
+}
+
+.etiqueta-header {
+    display: inline-block;
+    background: rgba(255, 255, 255, 0.12);
+    padding: 6px 15px;
+    border-radius: 30px;
+    font-size: 12px;
+    letter-spacing: 2px;
+    margin-bottom: 15px;
 }
 
 .header h1 {
-    font-size: 32px;
+    font-size: clamp(28px, 4vw, 42px);
     margin-bottom: 10px;
 }
 
 .header p {
-    font-size: 16px;
-    color: #cbd5e1;
+    color: #dbeafe;
+    font-size: 17px;
 }
 
-/* ==========================================
+.navegacion {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-top: 25px;
+}
+
+.navegacion a {
+    color: white;
+    text-decoration: none;
+    padding: 9px 18px;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 8px;
+    transition: 0.2s;
+}
+
+.navegacion a:hover {
+    background: white;
+    color: var(--primario-oscuro);
+}
+
+/* =========================
    SECCIONES
-========================================== */
+========================= */
+
+main {
+    padding: 30px 0;
+}
 
 .seccion {
-    background-color: white;
-    padding: 30px;
-    border-radius: 14px;
-    margin-bottom: 30px;
-    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.06);
+    background: var(--blanco);
+    border-radius: 15px;
+    padding: 25px;
+    margin-bottom: 25px;
+    box-shadow: var(--sombra);
 }
 
 .seccion h2 {
-    margin-bottom: 25px;
-    color: #1e40af;
-    font-size: 24px;
+    font-size: 25px;
+    margin-bottom: 8px;
 }
 
-/* ==========================================
-   FORMULARIOS
-========================================== */
+.descripcion-seccion {
+    color: var(--texto-secundario);
+    margin-bottom: 20px;
+}
 
-.form-grid {
+/* =========================
+   FORMULARIOS Y FILTROS
+========================= */
+
+.form-grid,
+.filtros {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 20px;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 15px;
     margin-bottom: 20px;
 }
 
 label {
     display: block;
-    margin-bottom: 7px;
-    font-weight: bold;
     font-size: 14px;
+    font-weight: bold;
+    margin-bottom: 6px;
 }
 
 input,
 select {
     width: 100%;
     padding: 12px;
-    border: 1px solid #cbd5e1;
+    border: 1px solid var(--borde);
     border-radius: 8px;
+    background: var(--blanco);
+    color: var(--texto);
     font-size: 15px;
-    background-color: white;
-    color: #1e293b;
+    outline: none;
+    transition: 0.2s;
 }
 
 input:focus,
 select:focus {
-    outline: none;
-    border-color: #2563eb;
-    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    border-color: var(--primario);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
 }
 
-/* ==========================================
+/* =========================
    BOTONES
-========================================== */
+========================= */
 
 .btn {
     border: none;
-    padding: 12px 18px;
     border-radius: 8px;
-    cursor: pointer;
+    padding: 11px 16px;
     font-size: 14px;
     font-weight: bold;
+    cursor: pointer;
     transition: 0.2s;
 }
 
-.btn:hover {
+.btn:hover:not(:disabled) {
     transform: translateY(-2px);
-    opacity: 0.9;
+    filter: brightness(0.92);
+}
+
+.btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
 }
 
 .btn-principal {
-    background-color: #2563eb;
+    background: var(--primario);
     color: white;
 }
 
 .btn-secundario {
-    background-color: #dbeafe;
-    color: #1d4ed8;
+    background: #e2e8f0;
+    color: var(--texto);
 }
 
 .btn-eliminar {
-    background-color: #fee2e2;
-    color: #b91c1c;
+    background: #fee2e2;
+    color: var(--rojo);
 }
 
-.btn:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-    transform: none;
-}
-
-/* ==========================================
-   FILTROS
-========================================== */
-
-.filtros {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 20px;
-    margin-bottom: 25px;
-}
-
-/* ==========================================
-   CATÁLOGO DE MUEBLES
-========================================== */
+/* =========================
+   CATÁLOGO
+========================= */
 
 .catalogo {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
     gap: 20px;
 }
 
 .tarjeta-mueble {
-    background-color: #f8fafc;
-    border: 1px solid #e2e8f0;
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--borde);
     border-radius: 12px;
-    padding: 22px;
-    transition: 0.2s;
+    padding: 15px;
+    transition: 0.25s;
+    background: white;
 }
 
 .tarjeta-mueble:hover {
@@ -171,19 +219,31 @@ select:focus {
     box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
 }
 
-.tarjeta-encabezado {
+.imagen-mueble {
+    width: 100%;
+    height: 175px;
+    object-fit: contain;
+    background: var(--fondo);
+    border-radius: 10px;
     margin-bottom: 15px;
 }
 
+.tarjeta-encabezado {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    margin-bottom: 10px;
+}
+
 .tarjeta-encabezado h3 {
-    font-size: 20px;
-    margin-bottom: 8px;
+    font-size: 19px;
 }
 
 .categoria {
     display: inline-block;
-    background-color: #e0e7ff;
-    color: #3730a3;
+    background: #dbeafe;
+    color: var(--primario-oscuro);
     padding: 4px 10px;
     border-radius: 20px;
     font-size: 12px;
@@ -191,62 +251,171 @@ select:focus {
 }
 
 .precio {
-    font-size: 26px;
+    font-size: 23px;
     font-weight: bold;
-    color: #16a34a;
-    margin-bottom: 10px;
+    color: var(--primario-oscuro);
+    margin: 8px 0;
 }
 
 .stock {
+    color: var(--texto-secundario);
     font-size: 14px;
-    color: #64748b;
-    margin-bottom: 20px;
+    margin-bottom: 15px;
 }
 
 .acciones {
     display: flex;
-    gap: 10px;
     flex-wrap: wrap;
+    gap: 10px;
 }
 
-.sin-resultados {
-    padding: 20px;
-    color: #64748b;
-    grid-column: 1 / -1;
+.tarjeta-mueble .acciones {
+    margin-top: auto;
 }
 
-/* ==========================================
-   MENSAJES VISUALES
-========================================== */
+.tarjeta-mueble .acciones .btn {
+    flex: 1;
+}
 
-.mensaje {
-    display: none;
-    padding: 15px 20px;
+/* =========================
+   PRESUPUESTO
+========================= */
+
+.datos-cliente {
+    max-width: 500px;
     margin-bottom: 20px;
-    border-radius: 8px;
+}
+
+.producto-presupuesto {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr auto;
+    align-items: center;
+    gap: 15px;
+    padding: 16px;
+    border: 1px solid var(--borde);
+    border-radius: 10px;
+    margin-bottom: 10px;
+    background: #f8fafc;
+}
+
+.control-cantidad {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+}
+
+.control-cantidad button {
+    width: 34px;
+    height: 34px;
+    border: none;
+    border-radius: 7px;
+    background: var(--primario);
+    color: white;
+    font-size: 18px;
+    cursor: pointer;
+}
+
+.control-cantidad button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.resumen-presupuesto {
+    background: #f8fafc;
+    border: 1px solid var(--borde);
+    border-radius: 12px;
+    padding: 20px;
+    margin-top: 20px;
+}
+
+.fila-resumen {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    padding: 10px 0;
+}
+
+.total-final {
+    border-top: 2px solid var(--borde);
+    margin-top: 10px;
+    padding-top: 15px;
+    color: var(--primario-oscuro);
+    font-size: 22px;
     font-weight: bold;
 }
 
-.mensaje.visible {
-    display: block;
+.acciones-presupuesto {
+    margin-top: 20px;
 }
 
-.mensaje.exito {
-    background-color: #dcfce7;
-    color: #166534;
+/* =========================
+   COTIZACIÓN CONFIRMADA
+========================= */
+
+.resultado {
+    background: #f0fdf4;
     border: 1px solid #86efac;
+    border-left: 5px solid var(--verde);
+    padding: 20px;
+    border-radius: 10px;
+    margin-top: 20px;
+    overflow-wrap: anywhere;
 }
 
-.mensaje.error {
-    background-color: #fee2e2;
-    color: #991b1b;
-    border: 1px solid #fca5a5;
+.resultado h3 {
+    color: #166534;
+    margin-bottom: 10px;
 }
 
-/* ==========================================
-   PRE-ENTREGA 10
-   ESTADO DE CARGA DEL FETCH
-========================================== */
+.resultado p {
+    margin-bottom: 7px;
+}
+
+.resultado ul {
+    padding-left: 20px;
+    margin: 15px 0;
+}
+
+/* =========================
+   INVENTARIO
+========================= */
+
+.inventario {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 15px;
+    margin-top: 15px;
+}
+
+.dato-inventario {
+    background: #eff6ff;
+    border: 1px solid #dbeafe;
+    padding: 20px;
+    border-radius: 10px;
+    text-align: center;
+}
+
+.dato-inventario strong {
+    display: block;
+    font-size: 24px;
+    color: var(--primario-oscuro);
+}
+
+/* =========================
+   MENSAJES Y CARGA
+========================= */
+
+.sin-resultados,
+.mensaje {
+    grid-column: 1 / -1;
+    text-align: center;
+    color: var(--texto-secundario);
+    padding: 25px;
+    background: #f8fafc;
+    border-radius: 8px;
+}
 
 .estado-carga {
     display: flex;
@@ -254,227 +423,149 @@ select:focus {
     justify-content: center;
     gap: 12px;
     padding: 20px;
-    margin-bottom: 25px;
-    border-radius: 10px;
-    background-color: #dbeafe;
-    color: #1d4ed8;
-    border: 1px solid #93c5fd;
-    font-weight: bold;
+    color: var(--primario);
 }
 
-.estado-carga.carga-exitosa {
-    background-color: #dcfce7;
-    color: #166534;
-    border-color: #86efac;
+[hidden] {
+    display: none !important;
 }
-
-.estado-carga.carga-error {
-    background-color: #fee2e2;
-    color: #991b1b;
-    border-color: #fca5a5;
-}
-
-.estado-carga.oculto,
-.estado-carga[hidden],
-.oculto {
-    display: none;
-}
-
-/* ==========================================
-   SPINNER DE CARGA ANIMADO
-========================================== */
 
 .spinner {
-    display: inline-block;
-    width: 24px;
-    height: 24px;
-    flex-shrink: 0;
-    border: 3px solid #bfdbfe;
-    border-top: 3px solid #2563eb;
+    width: 25px;
+    height: 25px;
+    border: 3px solid #dbeafe;
+    border-top-color: var(--primario);
     border-radius: 50%;
     animation: girar 0.8s linear infinite;
 }
 
 @keyframes girar {
-    from {
-        transform: rotate(0deg);
-    }
-
     to {
         transform: rotate(360deg);
     }
 }
 
-@media (prefers-reduced-motion: reduce) {
-    .spinner {
-        animation: none;
-    }
-}
-
-/* ==========================================
-   SWEETALERT2
-========================================== */
-
-.swal2-popup {
-    font-family: Arial, Helvetica, sans-serif;
-    border-radius: 15px !important;
-}
-
-.swal2-title {
-    color: #1e293b !important;
-}
-
-.swal2-confirm {
-    background-color: #2563eb !important;
-}
-
-.swal2-cancel {
-    background-color: #64748b !important;
-}
-
-/* ==========================================
-   AVISO DEL TEMPORIZADOR
-========================================== */
-
-.aviso-anticipo {
-    width: 90%;
-    max-width: 1200px;
-    margin: -10px auto 30px;
-    padding: 18px 22px;
-    border-radius: 10px;
-    background-color: #fef3c7;
-    color: #92400e;
-    border: 1px solid #fcd34d;
-    font-weight: bold;
-    text-align: center;
-}
-
-/* ==========================================
-   RESULTADO DEL PRESUPUESTO
-========================================== */
-
-.resultado {
-    margin-top: 25px;
-    padding: 25px;
-    border-radius: 12px;
-    background-color: #eff6ff;
-    border: 1px solid #bfdbfe;
-}
-
-.resultado h3 {
-    color: #1d4ed8;
-    margin-bottom: 15px;
-}
-
-.resultado p {
-    margin-bottom: 10px;
-}
-
-.resultado hr {
-    border: none;
-    border-top: 1px solid #bfdbfe;
-    margin: 15px 0;
-}
-
-.resultado .total {
-    font-size: 25px;
-    font-weight: bold;
-    color: #16a34a;
-}
-
-/* ==========================================
-   INVENTARIO
-========================================== */
-
-.inventario {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 20px;
-}
-
-.dato-inventario {
-    background-color: #eff6ff;
-    padding: 25px;
-    border-radius: 12px;
-    text-align: center;
-}
-
-.dato-inventario h3 {
-    font-size: 15px;
-    color: #475569;
-    margin-bottom: 15px;
-}
-
-.dato-inventario p {
-    font-size: 25px;
-    font-weight: bold;
-    color: #1d4ed8;
-}
-
-/* ==========================================
-   FOOTER
-========================================== */
+/* =========================
+   PIE DE PÁGINA
+========================= */
 
 .footer {
-    background-color: #0f172a;
-    color: white;
+    background: #0f172a;
+    color: #cbd5e1;
     text-align: center;
-    padding: 25px;
-    margin-top: 40px;
+    padding: 30px 15px;
 }
 
-/* ==========================================
-   RESPONSIVE
-========================================== */
-
-@media (max-width: 900px) {
-
-    .catalogo {
-        grid-template-columns: repeat(2, 1fr);
-    }
-
-    .inventario {
-        grid-template-columns: 1fr;
-    }
-
+.footer h3 {
+    color: white;
+    margin-bottom: 8px;
 }
 
-@media (max-width: 600px) {
+.footer p {
+    font-size: 14px;
+    margin-top: 5px;
+}
 
-    .header h1 {
-        font-size: 25px;
+/* =========================
+   DISEÑO RESPONSIVE
+========================= */
+
+@media (max-width: 768px) {
+
+    .header {
+        padding: 30px 0;
     }
 
     .seccion {
-        padding: 20px;
+        padding: 18px;
+    }
+
+    .catalogo {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    .producto-presupuesto {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .total-final {
+        font-size: 18px;
+    }
+
+    .imagen-mueble {
+        height: 140px;
+    }
+}
+
+@media (max-width: 480px) {
+
+    .catalogo {
+        grid-template-columns: 1fr;
+    }
+
+    .producto-presupuesto {
+        grid-template-columns: 1fr;
+        text-align: center;
+    }
+
+    .acciones-presupuesto {
+        flex-direction: column;
+    }
+
+    .acciones-presupuesto .btn {
+        width: 100%;
+    }
+
+    .imagen-mueble {
+        height: 180px;
+    }
+
+    .fila-resumen {
+        font-size: 14px;
+    }
+
+    .total-final {
+        font-size: 17px;
+    }
+}
+/* Ajuste final para dispositivos móviles */
+
+@media (max-width: 480px) {
+
+    .contenedor {
+        width: 94%;
+    }
+
+    .seccion {
+        padding: 12px;
+    }
+
+    .catalogo {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .tarjeta-mueble {
+        min-width: 0;
+        padding: 12px;
+    }
+
+    .tarjeta-mueble .acciones {
+        flex-direction: column;
+    }
+
+    .tarjeta-mueble .acciones .btn {
+        width: 100%;
     }
 
     .form-grid,
     .filtros,
-    .catalogo {
-        grid-template-columns: 1fr;
+    .inventario {
+        grid-template-columns: minmax(0, 1fr);
     }
 
-    .btn {
-        width: 100%;
+    .producto-presupuesto {
+        min-width: 0;
+        overflow-wrap: anywhere;
     }
-
-    .acciones {
-        flex-direction: column;
-    }
-
-    .aviso-anticipo {
-        padding: 15px;
-        font-size: 14px;
-    }
-
-    .estado-carga {
-        padding: 15px;
-        font-size: 14px;
-    }
-
-    .precio {
-        font-size: 23px;
-    }
-
 }

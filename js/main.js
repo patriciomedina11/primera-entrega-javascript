@@ -1,366 +1,196 @@
-// ==========================================
-// PRE-ENTREGA 10
-// APIs, PETICIONES Y LIBRERÍAS
-// SIMULADOR DE PRESUPUESTOS DE MUEBLES
-// ==========================================
-
-
-// ==========================================
-// 1. CLASE MUEBLE
-// ==========================================
-
-class Mueble {
-
-    constructor(id, nombre, precio, categoria, stock) {
-        this.id = id;
-        this.nombre = nombre;
-        this.precio = precio;
-        this.categoria = categoria;
-        this.stock = stock;
-    }
-
-    calcularPrecio(cantidad) {
-        return this.precio * cantidad;
-    }
-
-    aplicarDescuento(porcentaje) {
-        return this.precio - (this.precio * porcentaje / 100);
-    }
-
-}
-
-
-// ==========================================
-// 2. VARIABLES GENERALES
-// ==========================================
-
-const CLAVE_STORAGE = "catalogoMuebles";
+// Simulador de Presupuestos de Muebles
+// Proyecto Final - Coderhouse
 
 let catalogoMuebles = [];
-
 let catalogoCargado = false;
 
+const obtenerElemento = id => document.getElementById(id);
 
-// ==========================================
-// 3. LOCALSTORAGE
-// ==========================================
-
-function convertirMuebles(datos) {
-
-    if (!Array.isArray(datos)) {
-        throw new Error("El catálogo no es válido.");
-    }
-
-    return datos.map(mueble => {
-
-        const {
-            id,
-            nombre,
-            precio,
-            categoria,
-            stock
-        } = mueble;
-
-        if (
-            !Number.isInteger(id) ||
-            id <= 0 ||
-            typeof nombre !== "string" ||
-            nombre.trim() === "" ||
-            !Number.isFinite(precio) ||
-            precio <= 0 ||
-            typeof categoria !== "string" ||
-            categoria.trim() === "" ||
-            !Number.isInteger(stock) ||
-            stock < 0
-        ) {
-            throw new Error("Se encontró un mueble con datos inválidos.");
-        }
-
-        return new Mueble(
-            id,
-            nombre,
-            precio,
-            categoria,
-            stock
-        );
-
-    });
-
-}
-
-
-function cargarMuebles(datosIniciales) {
-
-    const datosGuardados = localStorage.getItem(CLAVE_STORAGE);
-
-    if (datosGuardados !== null) {
-
-        return convertirMuebles(
-            JSON.parse(datosGuardados)
-        );
-
-    }
-
-    return convertirMuebles(datosIniciales);
-
-}
-
-
-function guardarMuebles() {
-
-    localStorage.setItem(
-        CLAVE_STORAGE,
-        JSON.stringify(catalogoMuebles)
-    );
-
-}
-
-
-// ==========================================
-// 4. ELEMENTOS DEL DOM
-// ==========================================
-
-const formularioMueble = document.getElementById("formulario-mueble");
-
-const inputNombre = document.getElementById("nombre-mueble");
-
-const inputPrecio = document.getElementById("precio-mueble");
-
-const inputCategoria = document.getElementById("categoria-mueble");
-
-const inputStock = document.getElementById("stock-mueble");
-
-const contenedorItems = document.getElementById("contenedor-items");
-
-const inputBuscar = document.getElementById("buscar-mueble");
-
-const inputFiltroPresupuesto = document.getElementById("filtro-presupuesto");
-
-const mensaje = document.getElementById("mensaje");
-
-const estadoCarga = document.getElementById("estado-carga");
-
-const formularioPresupuesto = document.getElementById("formulario-presupuesto");
-
-const inputCliente = document.getElementById("nombre-cliente");
-
-const seleccionarMueble = document.getElementById("seleccionar-mueble");
-
-const inputCantidad = document.getElementById("cantidad-mueble");
-
-const resultadoPresupuesto = document.getElementById("resultado-presupuesto");
-
-const resumenInventario = document.getElementById("resumen-inventario");
-
-
-// ==========================================
-// 5. FUNCIONES GENERALES
-// ==========================================
-
-function formatoPrecio(valor) {
-
-    return "$" + valor.toLocaleString("es-AR", {
-        minimumFractionDigits: 0,
+const formatoPrecio = valor =>
+    valor.toLocaleString("es-AR", {
+        style: "currency",
+        currency: "ARS",
         maximumFractionDigits: 2
     });
 
-}
-
-
-function calcularAnticipo(total) {
-
-    return total * 0.5;
-
-}
-
-
-function clasificarPresupuesto(total) {
-
-    return total >= 1000000
-        ? "Presupuesto grande"
-        : total >= 500000
-            ? "Presupuesto mediano"
-            : "Presupuesto pequeño";
-
-}
-
-
-// Evitar interpretar datos del usuario como HTML
+// Seguridad del contenido HTML
 
 function escaparHTML(texto) {
+    return String(texto).replace(/[&<>"']/g, caracter => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[caracter]);
+}
 
-    return String(texto).replace(/[&<>"']/g, caracter => {
+// Notificaciones SweetAlert2
 
-        const equivalencias = {
-            "&": "&amp;",
-            "<": "&lt;",
-            ">": "&gt;",
-            '"': "&quot;",
-            "'": "&#39;"
-        };
-
-        return equivalencias[caracter];
-
+function notificar(mensaje, tipo = "success") {
+    Swal.fire({
+        toast: true,
+        position: "top-end",
+        icon: tipo,
+        titleText: mensaje,
+        showConfirmButton: false,
+        timer: 3000,
+        timerProgressBar: true
     });
-
 }
 
+// Cargar catálogo desde JSON
 
-// ==========================================
-// 6. LIBRERÍA SWEETALERT2
-// ==========================================
+async function iniciarSimulador() {
+    obtenerElemento("estado-carga").hidden = false;
 
-function mostrarMensaje(texto, tipo = "exito") {
+    try {
+        const respuesta = await fetch("./data/productos.json");
 
-    // Alternativa visual si la librería no está disponible
+        if (!respuesta.ok) {
+            throw new Error("No se pudo cargar el catálogo.");
+        }
 
-    if (typeof Swal === "undefined") {
+        const datos = await respuesta.json();
 
-        mensaje.textContent = texto;
+        if (!Array.isArray(datos)) {
+            throw new Error("El catálogo no es válido.");
+        }
 
-        mensaje.className = `mensaje visible ${tipo}`;
+       catalogoMuebles = obtenerDatos(CLAVES_STORAGE.catalogo, datos).map(mueble => {
+    const productoOriginal = datos.find(producto => producto.id === mueble.id);
 
-        return;
+    return {
+        ...mueble,
+        imagen: productoOriginal?.imagen || mueble.imagen || "assets/img/mueble.svg"
+    };
+});
 
-    }
+guardarCatalogo();
+        sincronizarPresupuesto();
 
-    mensaje.className = "mensaje";
+        catalogoCargado = true;
 
-    if (tipo === "error") {
+        actualizarInterfaz();
 
-        Swal.fire({
-            icon: "error",
-            title: "Ocurrió un problema",
-            text: texto,
-            confirmButtonText: "Aceptar",
-            confirmButtonColor: "#2563eb"
-        });
-
-    } else {
-
-        Swal.fire({
-            toast: true,
-            position: "top-end",
-            icon: "success",
-            titleText: texto,
-            showConfirmButton: false,
-            timer: 3000,
-            timerProgressBar: true
-        });
-
-    }
-
-}
-
-
-// Confirmación antes de eliminar un mueble
-
-async function confirmarEliminacion(nombre) {
-
-    if (typeof Swal === "undefined") {
-
-        mostrarMensaje(
-            "No se pudo cargar la librería de confirmación. Recargá la página.",
-            "error"
+        const ultimaCotizacion = obtenerDatos(
+            CLAVES_STORAGE.cotizacion
         );
 
-        return false;
+        if (ultimaCotizacion) {
+            mostrarCotizacion(ultimaCotizacion);
+        }
 
+        notificar("Catálogo cargado correctamente.");
+
+    } catch (error) {
+        catalogoCargado = false;
+
+        obtenerElemento("contenedor-items").textContent =
+            "No se pudo cargar el catálogo. Recargá la página.";
+
+        notificar(error.message, "error");
+
+    } finally {
+        obtenerElemento("estado-carga").hidden = true;
     }
-
-    const resultado = await Swal.fire({
-
-        title: "¿Eliminar mueble?",
-
-        text: `Estás por eliminar "${nombre}" del catálogo.`,
-
-        icon: "warning",
-
-        showCancelButton: true,
-
-        confirmButtonText: "Sí, eliminar",
-
-        cancelButtonText: "Cancelar",
-
-        confirmButtonColor: "#dc2626",
-
-        cancelButtonColor: "#64748b"
-
-    });
-
-    return resultado.isConfirmed;
-
 }
 
+// Sincronizar presupuesto con el catálogo actual
 
-// ==========================================
-// 7. RENDERIZADO DINÁMICO DEL CATÁLOGO
-// ==========================================
+function sincronizarPresupuesto() {
+    presupuesto = presupuesto
+        .filter(producto =>
+            catalogoMuebles.some(mueble =>
+                mueble.id === producto.id && mueble.stock > 0
+            )
+        )
+        .map(producto => {
+            const mueble = catalogoMuebles.find(
+                mueble => mueble.id === producto.id
+            );
+
+            return {
+                ...producto,
+                nombre: mueble.nombre,
+                precio: mueble.precio,
+                stock: mueble.stock,
+                cantidad: Math.min(producto.cantidad, mueble.stock)
+            };
+        });
+
+    guardarPresupuesto();
+}
+
+// Guardar catálogo
+
+function guardarCatalogo() {
+    guardarDatos(CLAVES_STORAGE.catalogo, catalogoMuebles);
+}
+
+// Renderizar catálogo
 
 function renderizarMuebles() {
 
-    const busqueda = inputBuscar.value.trim().toLowerCase();
+    const busqueda = obtenerElemento("buscar-mueble")
+        .value.trim().toLowerCase();
 
-    const precioIngresado = inputFiltroPresupuesto.value.trim();
+    const categoriaSeleccionada =
+        obtenerElemento("filtro-categoria").value;
 
-    const precioMaximo = precioIngresado === ""
-        ? Infinity
-        : Number(precioIngresado);
-
+    const precioMaximo = Number(
+        obtenerElemento("filtro-presupuesto").value
+    ) || Infinity;
 
     const mueblesFiltrados = catalogoMuebles.filter(mueble => {
 
-        const coincideNombre = mueble.nombre
-            .toLowerCase()
-            .includes(busqueda);
+        const coincideNombre =
+            mueble.nombre.toLowerCase().includes(busqueda);
+
+        const coincideCategoria =
+            categoriaSeleccionada === "todas" ||
+            mueble.categoria === categoriaSeleccionada;
 
         const coincidePrecio = mueble.precio <= precioMaximo;
 
-        return coincideNombre && coincidePrecio;
-
+        return coincideNombre &&
+            coincideCategoria &&
+            coincidePrecio;
     });
 
+    const contenedor = obtenerElemento("contenedor-items");
 
     if (mueblesFiltrados.length === 0) {
-
-        contenedorItems.innerHTML = `
-            <p class="sin-resultados">
-                No encontramos muebles con esos filtros.
-            </p>
-        `;
-
+        contenedor.innerHTML =
+            '<p class="sin-resultados">No se encontraron muebles.</p>';
         return;
-
     }
 
+    contenedor.innerHTML = mueblesFiltrados.map(mueble => {
 
-    contenedorItems.innerHTML = mueblesFiltrados.map(mueble => {
+        const { id, nombre, precio, categoria, stock } = mueble;
 
-        const {
-            id,
-            nombre,
-            precio,
-            categoria,
-            stock
-        } = mueble;
+        const imagen = mueble.imagen || "assets/img/mueble.svg";
 
         return `
-
             <article class="tarjeta-mueble">
 
-                <div class="tarjeta-encabezado">
+                <img
+                    class="imagen-mueble"
+                    src="${escaparHTML(imagen)}"
+                    alt="${escaparHTML(nombre)}"
+                    loading="lazy"
+                >
 
+                <div class="tarjeta-encabezado">
                     <h3>${escaparHTML(nombre)}</h3>
 
                     <span class="categoria">
                         ${escaparHTML(categoria)}
                     </span>
-
                 </div>
 
-                <p class="precio">
-                    ${formatoPrecio(precio)}
-                </p>
+                <p class="precio">${formatoPrecio(precio)}</p>
 
                 <p class="stock">
                     Stock disponible: ${stock}
@@ -369,490 +199,371 @@ function renderizarMuebles() {
                 <div class="acciones">
 
                     <button
-                        type="button"
-                        class="btn btn-secundario btn-presupuestar"
+                        class="btn btn-principal"
+                        data-accion="agregar"
                         data-id="${id}"
+                        ${stock === 0 ? "disabled" : ""}
                     >
-                        Presupuestar
+                        Agregar al presupuesto
                     </button>
 
                     <button
-                        type="button"
-                        class="btn btn-eliminar btn-borrar"
+                        class="btn btn-eliminar"
+                        data-accion="eliminar"
                         data-id="${id}"
                     >
-                        Eliminar
+                        Eliminar mueble
                     </button>
 
                 </div>
 
             </article>
-
         `;
 
     }).join("");
-
 }
 
+// Renderizar presupuesto
 
-// ==========================================
-// 8. ACTUALIZAR INTERFAZ
-// ==========================================
+function renderizarPresupuesto() {
+
+    const contenedor = obtenerElemento("lista-presupuesto");
+
+    if (presupuesto.length === 0) {
+
+        contenedor.innerHTML = `
+            <p class="sin-resultados">
+                Todavía no agregaste muebles al presupuesto.
+            </p>
+        `;
+
+    } else {
+
+        contenedor.innerHTML = presupuesto.map(producto => {
+
+            const { id, nombre, precio, cantidad, stock } = producto;
+
+            return `
+                <article class="producto-presupuesto">
+
+                    <div>
+                        <h3>${escaparHTML(nombre)}</h3>
+                        <p>${formatoPrecio(precio)} por unidad</p>
+                    </div>
+
+                    <div class="control-cantidad">
+
+                        <button
+                            class="btn btn-secundario"
+                            data-accion="restar"
+                            data-id="${id}"
+                            ${cantidad <= 1 ? "disabled" : ""}
+                        >−</button>
+
+                        <span>${cantidad}</span>
+
+                        <button
+                            class="btn btn-secundario"
+                            data-accion="sumar"
+                            data-id="${id}"
+                            ${cantidad >= stock ? "disabled" : ""}
+                        >+</button>
+
+                    </div>
+
+                    <strong>
+                        ${formatoPrecio(precio * cantidad)}
+                    </strong>
+
+                    <button
+                        class="btn btn-eliminar"
+                        data-accion="quitar"
+                        data-id="${id}"
+                    >
+                        Quitar
+                    </button>
+
+                </article>
+            `;
+
+        }).join("");
+    }
+
+    const { total, anticipo, saldo, unidades } =
+        calcularResumenPresupuesto();
+
+    obtenerElemento("total-unidades").textContent = unidades;
+
+    obtenerElemento("total-presupuesto").textContent =
+        formatoPrecio(total);
+
+    obtenerElemento("anticipo-presupuesto").textContent =
+        formatoPrecio(anticipo);
+
+    obtenerElemento("saldo-presupuesto").textContent =
+        formatoPrecio(saldo);
+
+    obtenerElemento("confirmar-presupuesto").disabled =
+        presupuesto.length === 0;
+
+    obtenerElemento("vaciar-presupuesto").disabled =
+        presupuesto.length === 0;
+}
+
+// Actualizar inventario
+
+function actualizarInventario() {
+
+    const unidadesTotales = catalogoMuebles.reduce(
+        (total, mueble) => total + mueble.stock,
+        0
+    );
+
+    const valorTotal = catalogoMuebles.reduce(
+        (total, mueble) => total + mueble.precio * mueble.stock,
+        0
+    );
+
+    obtenerElemento("resumen-inventario").innerHTML = `
+        <div class="inventario">
+
+            <div class="dato-inventario">
+                <h3>Productos diferentes</h3>
+                <p>${catalogoMuebles.length}</p>
+            </div>
+
+            <div class="dato-inventario">
+                <h3>Unidades disponibles</h3>
+                <p>${unidadesTotales}</p>
+            </div>
+
+            <div class="dato-inventario">
+                <h3>Valor del inventario</h3>
+                <p>${formatoPrecio(valorTotal)}</p>
+            </div>
+
+        </div>
+    `;
+}
 
 function actualizarInterfaz() {
-
     renderizarMuebles();
-
-    actualizarSelectorMuebles();
-
+    renderizarPresupuesto();
     actualizarInventario();
-
 }
 
+// Agregar nuevos muebles al catálogo
 
-// Habilitar o deshabilitar formularios
+obtenerElemento("formulario-mueble")
+    .addEventListener("submit", evento => {
 
-function habilitarControles(habilitado) {
+        evento.preventDefault();
 
-    formularioMueble.querySelectorAll("input, select, button")
-        .forEach(elemento => {
+        if (!catalogoCargado) return;
 
-            elemento.disabled = !habilitado;
+        const nombre = obtenerElemento("nombre-mueble").value.trim();
 
-        });
-
-    formularioPresupuesto.querySelectorAll("input, select, button")
-        .forEach(elemento => {
-
-            elemento.disabled = !habilitado;
-
-        });
-
-    inputBuscar.disabled = !habilitado;
-
-    inputFiltroPresupuesto.disabled = !habilitado;
-
-}
-
-
-// ==========================================
-// 9. AGREGAR MUEBLES
-// ==========================================
-
-formularioMueble.addEventListener("submit", function(evento) {
-
-    evento.preventDefault();
-
-    if (!catalogoCargado) {
-
-        mostrarMensaje(
-            "El catálogo todavía no está disponible.",
-            "error"
+        const precio = Number(
+            obtenerElemento("precio-mueble").value
         );
 
-        return;
+        const categoria = obtenerElemento("categoria-mueble").value;
 
-    }
-
-
-    const nombre = inputNombre.value.trim();
-
-    const precio = Number(inputPrecio.value);
-
-    const categoria = inputCategoria.value;
-
-    const stock = Number(inputStock.value);
-
-
-    if (
-        nombre === "" ||
-        !Number.isFinite(precio) ||
-        precio <= 0 ||
-        categoria === "" ||
-        !Number.isInteger(stock) ||
-        stock <= 0
-    ) {
-
-        mostrarMensaje(
-            "Completá correctamente todos los campos.",
-            "error"
+        const stock = Number(
+            obtenerElemento("stock-mueble").value
         );
 
-        return;
-
-    }
-
-
-    const nuevoId = catalogoMuebles.reduce((maximo, mueble) => {
-
-        return Math.max(maximo, mueble.id);
-
-    }, 0) + 1;
-
-
-    const nuevoMueble = new Mueble(
-        nuevoId,
-        nombre,
-        precio,
-        categoria,
-        stock
-    );
-
-
-    catalogoMuebles.push(nuevoMueble);
-
-    try {
-
-        guardarMuebles();
-
-    } catch (error) {
-
-        catalogoMuebles.pop();
-
-        mostrarMensaje(
-            "No se pudo guardar el mueble. Intentá nuevamente.",
-            "error"
-        );
-
-        return;
-
-    }
-
-    actualizarInterfaz();
-
-    formularioMueble.reset();
-
-    mostrarMensaje(
-        `El mueble "${nombre}" fue agregado correctamente.`,
-        "exito"
-    );
-
-});
-
-
-// ==========================================
-// 10. ELIMINAR Y SELECCIONAR MUEBLES
-// ==========================================
-
-contenedorItems.addEventListener("click", async function(evento) {
-
-    const botonEliminar = evento.target.closest(".btn-borrar");
-
-    const botonPresupuestar = evento.target.closest(".btn-presupuestar");
-
-
-    if (!catalogoCargado) {
-        return;
-    }
-
-
-    if (botonEliminar) {
-
-        const id = Number(botonEliminar.dataset.id);
-
-        const mueble = catalogoMuebles.find(mueble => {
-
-            return mueble.id === id;
-
-        });
-
-
-        if (!mueble) {
-
-            mostrarMensaje(
-                "No encontramos el mueble seleccionado.",
-                "error"
-            );
-
-            return;
-
-        }
-
-
-        // Confirmación mediante SweetAlert2
-
-        const confirmado = await confirmarEliminacion(mueble.nombre);
-
-        if (!confirmado) {
+        if (
+            !nombre ||
+            !Number.isFinite(precio) ||
+            precio <= 0 ||
+            !categoria ||
+            !Number.isInteger(stock) ||
+            stock <= 0
+        ) {
+            notificar("Completá correctamente los campos.", "error");
             return;
         }
 
+        const nuevoMueble = {
+            id: Date.now(),
+            nombre,
+            precio,
+            categoria,
+            stock,
+            imagen: "assets/img/mueble.svg"
+        };
 
-        const indice = catalogoMuebles.findIndex(mueble => {
+        catalogoMuebles.push(nuevoMueble);
 
-            return mueble.id === id;
+        guardarCatalogo();
+        actualizarInterfaz();
 
-        });
+        evento.target.reset();
 
+        notificar("Mueble agregado correctamente.");
+    });
 
-        if (indice === -1) {
-            return;
-        }
+// Eventos del catálogo
 
+obtenerElemento("contenedor-items")
+    .addEventListener("click", async evento => {
 
-        const muebleEliminado = catalogoMuebles[indice];
+        const boton = evento.target.closest("[data-accion]");
 
-        catalogoMuebles.splice(indice, 1);
+        if (!boton || !catalogoCargado) return;
 
+        const id = Number(boton.dataset.id);
+        const accion = boton.dataset.accion;
+
+        const mueble = catalogoMuebles.find(
+            producto => producto.id === id
+        );
+
+        if (!mueble) return;
 
         try {
 
-            guardarMuebles();
+            if (accion === "agregar") {
+
+                agregarAlPresupuesto(mueble, 1);
+
+                renderizarPresupuesto();
+
+                notificar("Mueble agregado al presupuesto.");
+            }
+
+            if (accion === "eliminar") {
+
+                const resultado = await Swal.fire({
+                    title: "¿Eliminar mueble?",
+                    text: `Se eliminará ${mueble.nombre} del catálogo.`,
+                    icon: "warning",
+                    showCancelButton: true,
+                    confirmButtonText: "Eliminar",
+                    cancelButtonText: "Cancelar"
+                });
+
+                if (resultado.isConfirmed) {
+
+                    catalogoMuebles = catalogoMuebles.filter(
+                        producto => producto.id !== id
+                    );
+
+                    eliminarDelPresupuesto(id);
+
+                    guardarCatalogo();
+
+                    actualizarInterfaz();
+
+                    notificar("Mueble eliminado.");
+                }
+            }
 
         } catch (error) {
-
-            catalogoMuebles.splice(indice, 0, muebleEliminado);
-
-            mostrarMensaje(
-                "No se pudo eliminar el mueble.",
-                "error"
-            );
-
-            return;
-
+            notificar(error.message, "error");
         }
+    });
 
-        actualizarInterfaz();
+// Eventos del presupuesto
 
-        resultadoPresupuesto.innerHTML = "";
+obtenerElemento("lista-presupuesto")
+    .addEventListener("click", evento => {
 
-        mostrarMensaje(
-            `El mueble "${muebleEliminado.nombre}" fue eliminado correctamente.`,
-            "exito"
+        const boton = evento.target.closest("[data-accion]");
+
+        if (!boton || !catalogoCargado) return;
+
+        const id = Number(boton.dataset.id);
+        const accion = boton.dataset.accion;
+
+        const producto = presupuesto.find(
+            producto => producto.id === id
         );
 
-        return;
+        if (!producto) return;
 
-    }
+        try {
 
+            if (accion === "sumar") {
+                modificarCantidad(id, producto.cantidad + 1);
+            }
 
-    if (botonPresupuestar) {
+            if (accion === "restar") {
+                modificarCantidad(id, producto.cantidad - 1);
+            }
 
-        const id = Number(botonPresupuestar.dataset.id);
+            if (accion === "quitar") {
+                eliminarDelPresupuesto(id);
+                notificar("Producto eliminado del presupuesto.");
+            }
 
-        const muebleSeleccionado = catalogoMuebles.find(mueble => {
+            renderizarPresupuesto();
 
-            return mueble.id === id;
+        } catch (error) {
+            notificar(error.message, "error");
+        }
+    });
 
+// Vaciar presupuesto
+
+obtenerElemento("vaciar-presupuesto")
+    .addEventListener("click", async () => {
+
+        if (!catalogoCargado) return;
+
+        const resultado = await Swal.fire({
+            title: "¿Vaciar presupuesto?",
+            text: "Se eliminarán todos los muebles seleccionados.",
+            icon: "warning",
+            showCancelButton: true,
+            confirmButtonText: "Sí, vaciar",
+            cancelButtonText: "Cancelar"
         });
 
+        if (resultado.isConfirmed) {
 
-        if (!muebleSeleccionado) {
+            vaciarPresupuesto();
+            renderizarPresupuesto();
 
-            mostrarMensaje(
-                "El mueble seleccionado ya no está disponible.",
-                "error"
-            );
-
-            return;
-
+            notificar("Presupuesto vaciado.");
         }
-
-
-        seleccionarMueble.value = String(id);
-
-        formularioPresupuesto.scrollIntoView({
-            behavior: "smooth",
-            block: "center"
-        });
-
-
-        mostrarMensaje(
-            "Mueble seleccionado. Completá los datos del presupuesto.",
-            "exito"
-        );
-
-    }
-
-});
-
-
-// ==========================================
-// 11. FILTROS Y EVENTOS DE TECLADO
-// ==========================================
-
-inputBuscar.addEventListener("input", function() {
-
-    if (catalogoCargado) {
-        renderizarMuebles();
-    }
-
-});
-
-
-inputFiltroPresupuesto.addEventListener("input", function() {
-
-    if (catalogoCargado) {
-        renderizarMuebles();
-    }
-
-});
-
-
-// ==========================================
-// 12. SELECTOR DE MUEBLES
-// ==========================================
-
-function actualizarSelectorMuebles() {
-
-    const seleccionAnterior = seleccionarMueble.value;
-
-    seleccionarMueble.innerHTML = `
-        <option value="">Seleccionar mueble</option>
-    `;
-
-
-    catalogoMuebles.forEach(mueble => {
-
-        const opcion = document.createElement("option");
-
-        opcion.value = mueble.id;
-
-        opcion.textContent =
-            `${mueble.nombre} - ${formatoPrecio(mueble.precio)}`;
-
-        seleccionarMueble.appendChild(opcion);
-
     });
 
+// Mostrar cotización definitiva
 
-    const existeSeleccion = catalogoMuebles.some(mueble => {
-
-        return String(mueble.id) === seleccionAnterior;
-
-    });
-
-
-    seleccionarMueble.value = existeSeleccion
-        ? seleccionAnterior
-        : "";
-
-}
-
-
-// ==========================================
-// 13. CALCULAR PRESUPUESTO
-// ==========================================
-
-formularioPresupuesto.addEventListener("submit", function(evento) {
-
-    evento.preventDefault();
-
-
-    if (!catalogoCargado) {
-
-        mostrarMensaje(
-            "El catálogo todavía no está disponible.",
-            "error"
-        );
-
-        return;
-
-    }
-
-
-    const nombreCliente = inputCliente.value.trim();
-
-    const idMueble = Number(seleccionarMueble.value);
-
-    const cantidad = Number(inputCantidad.value);
-
-
-    const muebleSeleccionado = catalogoMuebles.find(mueble => {
-
-        return mueble.id === idMueble;
-
-    });
-
-
-    if (nombreCliente === "") {
-
-        mostrarMensaje(
-            "Ingresá el nombre del cliente.",
-            "error"
-        );
-
-        return;
-
-    }
-
-
-    if (!muebleSeleccionado) {
-
-        mostrarMensaje(
-            "Seleccioná un mueble válido.",
-            "error"
-        );
-
-        return;
-
-    }
-
-
-    if (!Number.isInteger(cantidad) || cantidad <= 0) {
-
-        mostrarMensaje(
-            "Ingresá una cantidad válida.",
-            "error"
-        );
-
-        return;
-
-    }
-
-
-    if (cantidad > muebleSeleccionado.stock) {
-
-        mostrarMensaje(
-            `Stock insuficiente. Hay ${muebleSeleccionado.stock} unidades disponibles.`,
-            "error"
-        );
-
-        return;
-
-    }
-
-
-    const total = muebleSeleccionado.calcularPrecio(cantidad);
-
-    const anticipo = calcularAnticipo(total);
-
-    const saldo = total - anticipo;
-
-    const clasificacion = clasificarPresupuesto(total);
-
+function mostrarCotizacion(cotizacion) {
 
     const {
-        nombre,
-        precio
-    } = muebleSeleccionado;
+        numero,
+        fecha,
+        cliente,
+        productos,
+        total,
+        anticipo,
+        saldo
+    } = cotizacion;
 
-
-    resultadoPresupuesto.innerHTML = `
-
+    obtenerElemento("resultado-presupuesto").innerHTML = `
         <div class="resultado">
 
-            <h3>Presupuesto generado</h3>
+            <h3>Cotización confirmada</h3>
 
-            <p>
-                <strong>Cliente:</strong>
-                ${escaparHTML(nombreCliente)}
-            </p>
+            <p><strong>Número:</strong> ${escaparHTML(numero)}</p>
 
-            <p>
-                <strong>Mueble:</strong>
-                ${escaparHTML(nombre)}
-            </p>
+            <p><strong>Fecha:</strong> ${escaparHTML(fecha)}</p>
 
-            <p>
-                <strong>Cantidad:</strong>
-                ${cantidad}
-            </p>
+            <p><strong>Cliente:</strong> ${escaparHTML(cliente)}</p>
 
-            <p>
-                <strong>Precio unitario:</strong>
-                ${formatoPrecio(precio)}
-            </p>
+            <hr>
+
+            ${productos.map(producto => `
+                <p>
+                    ${escaparHTML(producto.nombre)}
+                    x ${producto.cantidad} —
+                    ${formatoPrecio(producto.subtotal)}
+                </p>
+            `).join("")}
 
             <hr>
 
@@ -860,252 +571,89 @@ formularioPresupuesto.addEventListener("submit", function(evento) {
                 Total: ${formatoPrecio(total)}
             </p>
 
-            <p>
-                <strong>Anticipo del 50%:</strong>
-                ${formatoPrecio(anticipo)}
-            </p>
+            <p>Anticipo del 50%: ${formatoPrecio(anticipo)}</p>
 
-            <p>
-                <strong>Saldo restante:</strong>
-                ${formatoPrecio(saldo)}
-            </p>
+            <p>Saldo restante: ${formatoPrecio(saldo)}</p>
 
-            <p>
-                <strong>Clasificación:</strong>
-                ${clasificacion}
-            </p>
+            <p>Estado: Cotización confirmada</p>
 
         </div>
-
     `;
-
-
-    mostrarMensaje(
-        "El presupuesto fue calculado correctamente.",
-        "exito"
-    );
-
-});
-
-
-// ==========================================
-// 14. RESUMEN DEL INVENTARIO
-// ==========================================
-
-function actualizarInventario() {
-
-    const valorTotal = catalogoMuebles.reduce((acumulador, mueble) => {
-
-        return acumulador + (mueble.precio * mueble.stock);
-
-    }, 0);
-
-
-    const unidadesTotales = catalogoMuebles.reduce((acumulador, mueble) => {
-
-        return acumulador + mueble.stock;
-
-    }, 0);
-
-
-    resumenInventario.innerHTML = `
-
-        <div class="inventario">
-
-            <div class="dato-inventario">
-
-                <h3>Productos diferentes</h3>
-
-                <p>${catalogoMuebles.length}</p>
-
-            </div>
-
-            <div class="dato-inventario">
-
-                <h3>Unidades disponibles</h3>
-
-                <p>${unidadesTotales}</p>
-
-            </div>
-
-            <div class="dato-inventario">
-
-                <h3>Valor total del inventario</h3>
-
-                <p>${formatoPrecio(valorTotal)}</p>
-
-            </div>
-
-        </div>
-
-    `;
-
 }
 
+// Confirmar presupuesto
 
-// ==========================================
-// 15. PROMESA Y TEMPORIZADOR
-// ==========================================
+obtenerElemento("confirmar-presupuesto")
+    .addEventListener("click", async () => {
 
-// Conservamos el uso de promesas de la entrega 9.
-// La demora permite visualizar el indicador de carga.
+        if (!catalogoCargado) return;
 
-function esperar(milisegundos) {
+        const cliente = obtenerElemento("nombre-cliente").value.trim();
 
-    return new Promise(resolve => {
+        if (!cliente) {
+            notificar("Ingresá el nombre del cliente.", "error");
+            return;
+        }
 
-        setTimeout(resolve, milisegundos);
+        if (presupuesto.length === 0) {
+            notificar("El presupuesto está vacío.", "error");
+            return;
+        }
 
+        const total = calcularTotalPresupuesto();
+
+        const resultado = await Swal.fire({
+            title: "¿Confirmar presupuesto?",
+            text: `Total de la cotización: ${formatoPrecio(total)}`,
+            icon: "question",
+            showCancelButton: true,
+            confirmButtonText: "Confirmar",
+            cancelButtonText: "Cancelar"
+        });
+
+        if (!resultado.isConfirmed) return;
+
+        try {
+
+            const cotizacion = generarCotizacion(cliente);
+
+            mostrarCotizacion(cotizacion);
+
+            vaciarPresupuesto();
+
+            renderizarPresupuesto();
+
+            obtenerElemento("nombre-cliente").value = "";
+
+            Swal.fire({
+                title: "¡Presupuesto confirmado!",
+                text: `Número de cotización: ${cotizacion.numero}`,
+                icon: "success",
+                confirmButtonText: "Aceptar"
+            });
+
+        } catch (error) {
+            notificar(error.message, "error");
+        }
     });
 
-}
-
-
-// ==========================================
-// 16. FETCH, ASYNC/AWAIT Y MANEJO DE ERRORES
-// ==========================================
-
-async function iniciarSimulador() {
-
-    estadoCarga.hidden = false;
-
-    estadoCarga.className = "estado-carga";
-
-    estadoCarga.innerHTML = `
-        <span class="spinner"></span>
-        Cargando catálogo de muebles...
-    `;
-
-    catalogoCargado = false;
-
-    habilitarControles(false);
-
-
-    try {
-
-        // Petición al archivo JSON local
-
-        const respuesta = await fetch("./data.json");
-
-
-        // Validar el estado de la respuesta HTTP
-
-        if (!respuesta.ok) {
-
-            throw new Error(
-                `Error HTTP: ${respuesta.status}`
-            );
-
-        }
-
-
-        // Convertir la respuesta a datos JavaScript
-
-        const datos = await respuesta.json();
-
-
-        // Validar los datos recibidos
-
-        const mueblesIniciales = convertirMuebles(datos);
-
-
-        // Demora visual para mostrar el indicador
-
-        await esperar(1000);
-
-
-        // Recuperar cambios anteriores del localStorage
-
-        catalogoMuebles = cargarMuebles(mueblesIniciales);
-
-
-        // Guardar los datos iniciales si no existen
-
-        if (localStorage.getItem(CLAVE_STORAGE) === null) {
-
-            guardarMuebles();
-
-        }
-
-
-        // Renderizar los datos en el DOM
-
-        actualizarInterfaz();
-
-        catalogoCargado = true;
-
-
-        // Notificación exitosa con SweetAlert2
-
-        mostrarMensaje(
-            "Catálogo cargado correctamente.",
-            "exito"
-        );
-
-
-    } catch (error) {
-
-        // Capturar errores de red, HTTP o datos inválidos
-
-        catalogoCargado = false;
-
-        console.error("Error al cargar el catálogo:", error);
-
-
-        contenedorItems.innerHTML = `
-
-            <p class="sin-resultados">
-                No se pudo cargar el catálogo de muebles.
-                Recargá la página para intentar nuevamente.
-            </p>
-
-        `;
-
-
-        // Notificación de error con SweetAlert2
-
-        mostrarMensaje(
-            "No se pudo cargar el catálogo de muebles. Verificá la conexión y el archivo data.json.",
-            "error"
-        );
-
-
-    } finally {
-
-        // Ocultar el indicador tanto si hay éxito
-        // como si ocurre un error
-
-        estadoCarga.hidden = true;
-
-        habilitarControles(catalogoCargado);
-
-    }
-
-}
-
-
-// ==========================================
-// 17. TEMPORIZADOR INFORMATIVO
-// ==========================================
-
-setTimeout(() => {
-
-    const aviso = document.createElement("div");
-
-    aviso.className = "aviso-anticipo";
-
-    aviso.textContent =
-        "🔔 Recordá que podés calcular tu presupuesto con un anticipo del 50%.";
-
-    const encabezado = document.querySelector(".header");
-
-    encabezado.insertAdjacentElement("afterend", aviso);
-
-}, 3500);
-
-
-// ==========================================
-// 18. INICIALIZACIÓN DEL SIMULADOR
-// ==========================================
+// Filtros del catálogo
+
+obtenerElemento("buscar-mueble")
+    .addEventListener("input", () => {
+        if (catalogoCargado) renderizarMuebles();
+    });
+
+obtenerElemento("filtro-categoria")
+    .addEventListener("change", () => {
+        if (catalogoCargado) renderizarMuebles();
+    });
+
+obtenerElemento("filtro-presupuesto")
+    .addEventListener("input", () => {
+        if (catalogoCargado) renderizarMuebles();
+    });
+
+// Inicialización
 
 iniciarSimulador();
